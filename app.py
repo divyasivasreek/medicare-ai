@@ -30,7 +30,8 @@ st.markdown(
     .brand {font-size: 2.2rem; font-weight: 800; color: #0E7C86; margin-bottom: 0;}
     .tagline {color: #5b6b73; margin-top: 0;}
     .card {background: #F3FAFB; border: 1px solid #d5ecee; border-radius: 12px;
-           padding: 1rem 1.2rem; margin-bottom: 0.8rem;}
+       padding: 1rem 1.2rem; margin-bottom: 0.8rem;}
+.card, .card * {color: #1F2D33 !important;}
     </style>
     """,
     unsafe_allow_html=True,
