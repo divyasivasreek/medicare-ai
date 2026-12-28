@@ -27,11 +27,31 @@ DISCLAIMER = (
 st.markdown(
     """
     <style>
-    .brand {font-size: 2.2rem; font-weight: 800; color: #0E7C86; margin-bottom: 0;}
-    .tagline {color: #5b6b73; margin-top: 0;}
-    .card {background: #F3FAFB; border: 1px solid #d5ecee; border-radius: 12px;
-       padding: 1rem 1.2rem; margin-bottom: 0.8rem;}
-.card, .card * {color: #1F2D33 !important;}
+    .brand {font-size: 2.2rem; font-weight: 800; color: #5EC8D0; margin-bottom: 0;}
+    .tagline {color: #9fb3ba; margin-top: 0; font-size: 1.05rem;}
+
+    /* Welcome and result cards */
+    .card {background: #F3FAFB; border: 1px solid #d5ecee; border-radius: 14px;
+           padding: 1rem 1.2rem; margin-bottom: 0.8rem; box-shadow: 0 2px 8px rgba(0,0,0,0.12);}
+    .card, .card * {color: #1F2D33 !important;}
+
+    /* Chat bubbles */
+    [data-testid="stChatMessage"] {
+        background: #1E2A30; border-radius: 16px; padding: 0.8rem 1rem;
+        margin-bottom: 0.6rem; border: 1px solid #2c3d45;
+    }
+    [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-user"]) {
+        background: #0E4F55; border-color: #14707a;
+    }
+    [data-testid="stChatMessage"] p {font-size: 1rem; line-height: 1.6;}
+
+    /* Chat input */
+    [data-testid="stChatInput"] {border-radius: 14px;}
+
+    /* Buttons */
+    .stButton > button, .stDownloadButton > button {
+        border-radius: 10px; font-weight: 600; padding: 0.5rem 1.2rem;
+    }
     </style>
     """,
     unsafe_allow_html=True,
@@ -98,6 +118,12 @@ tab_chat, tab_report, tab_patient = st.tabs(
 # CHAT
 # =====================================================================
 with tab_chat:
+        st.markdown(
+        "<div class='card' style='padding:0.7rem 1rem;'>"
+        "<b>💬 Ask MediCare AI</b> &nbsp;·&nbsp; thyroid questions, report explanations, and general health information"
+        "</div>",
+        unsafe_allow_html=True,
+    )
     st.caption(f"Knowledge retrieval: {kb.mode}")
     if not st.session_state.messages:
         greeting = "Hi! Welcome to MediCare AI. May I know your name?"
@@ -105,7 +131,8 @@ with tab_chat:
         st.session_state.chat_state["awaiting_name"] = True
 
     for m in st.session_state.messages:
-        with st.chat_message(m["role"]):
+                avatar = "🩺" if m["role"] == "assistant" else "🙂"
+        with st.chat_message(m["role"], avatar=avatar):
             st.markdown(m["content"])
 
     if prompt := st.chat_input("Type your question or greeting here..."):
