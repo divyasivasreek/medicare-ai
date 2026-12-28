@@ -106,14 +106,15 @@ if not st.session_state.started:
         """,
         unsafe_allow_html=True,
     )
+    st.caption("Created by K Divyasivasree")
     if st.button("Start consultation", type="primary"):
         st.session_state.started = True
         st.rerun()
     st.caption(SAFETY_NOTE)
     st.stop()
 
-tab_chat, tab_report, tab_patient, tab_dashboard = st.tabs(
-    ["💬 Chat", "📄 Upload & Analyze Report", "🧾 Patient Details & Report", "📊 Dashboard"]
+tab_chat, tab_report, tab_patient = st.tabs(
+    ["💬 Chat", "📄 Upload & Analyze Report", "🧾 Patient Details & Report"]
 )
 
 # =====================================================================
@@ -285,45 +286,40 @@ with tab_patient:
                     {"gmail": dict(st.secrets["gmail"])} if read_secret("gmail") else {},
                 )
             (st.success if ok else st.error)(msg)
-with tab_dashboard:
-    st.subheader("📊 Your session dashboard")
+with st.sidebar:
+    st.markdown("## MediCare-AI Dashboard")
 
     chat_msgs = st.session_state.messages
     user_questions = sum(1 for m in chat_msgs if m["role"] == "user")
     reports = st.session_state.report_history
 
-    c1, c2, c3 = st.columns(3)
-    c1.metric("Questions asked", user_questions)
-    c2.metric("Reports analyzed", len(reports))
-    c3.metric("Abnormal values found", sum(r["abnormal"] for r in reports))
+    st.metric("Questions asked", user_questions)
+    st.metric("Reports analyzed", len(reports))
+    st.metric("Abnormal values found", sum(r["abnormal"] for r in reports))
 
-    st.markdown("### Reports analyzed")
-    if not reports:
-        st.info("No reports analyzed yet. Upload one in the Upload & Analyze Report tab.")
-    else:
+    with st.expander("📄 Reports analyzed", expanded=True):
+        if not reports:
+            st.caption("No reports analyzed yet.")
         for r in reversed(reports):
             st.markdown(
-                f"<div class='card'><b>{r['file']}</b><br>"
-                f"Analyzed: {r['time']} · Values found: {r['values']} · "
-                f"Outside reference range: {r['abnormal']}</div>",
-                unsafe_allow_html=True,
+                f"**{r['file']}**  \n"
+                f"{r['time']} · {r['values']} values · {r['abnormal']} outside range"
             )
+            st.divider()
 
-    st.markdown("### Chat history")
-    if not chat_msgs:
-        st.info("No chat history yet. Start a conversation in the Chat tab.")
-    else:
+    with st.expander("💬 Chat history", expanded=False):
+        if not chat_msgs:
+            st.caption("No chat history yet.")
         for m in chat_msgs:
             who = "🙂 You" if m["role"] == "user" else "🩺 MediCare AI"
-            st.markdown(
-                f"<div class='card'><b>{who}</b><br>{m['content']}</div>",
-                unsafe_allow_html=True,
-            )
+            st.markdown(f"**{who}:** {m['content']}")
+            st.divider()
 
-    if st.button("Clear all session history"):
+    if st.button("Clear all session history", use_container_width=True):
         st.session_state.messages = []
         st.session_state.report_history = []
         st.session_state.chat_state = {"name": None, "awaiting_name": False}
         st.rerun()
 st.markdown("---")
 st.caption(DISCLAIMER)
+st.caption("Created by **K Divyasivasree**")
