@@ -6,6 +6,7 @@ from medicare.analyzer import analyze, possible_conditions
 from medicare.chatbot import MediCareChatbot, SAFETY_NOTE
 from medicare.emailer import is_valid_email, send_report_email
 from medicare.knowledge import KnowledgeBase
+from datetime import datetime
 from medicare.pdf_report import build_report
 from medicare.report_parser import (
     SUPPORTED_TYPES,
@@ -67,6 +68,7 @@ defaults = {
     "analysed": None,
     "pdf_bytes": None,
     "started": False,
+    "report_history": [],
 }
 for k, v in defaults.items():
     st.session_state.setdefault(k, v)
@@ -110,8 +112,8 @@ if not st.session_state.started:
     st.caption(SAFETY_NOTE)
     st.stop()
 
-tab_chat, tab_report, tab_patient = st.tabs(
-    ["💬 Chat", "📄 Upload & Analyze Report", "🧾 Patient Details & Report"]
+tab_chat, tab_report, tab_patient, tab_dashboard = st.tabs(
+    ["💬 Chat", "📄 Upload & Analyze Report", "🧾 Patient Details & Report", "📊 Dashboard"]
 )
 
 # =====================================================================
@@ -124,12 +126,20 @@ with tab_chat:
         "</div>",
         unsafe_allow_html=True,
     )
+    col_title, col_clear = st.columns([5, 1])
+    with col_clear:
+        if st.button("🗑️ Clear chat", use_container_width=True):
+            st.session_state.messages = []
+            st.rerun()
     st.caption(f"Knowledge retrieval: {kb.mode}")
     if not st.session_state.messages:
-        greeting = "Hi! Welcome to MediCare AI. May I know your name?"
+        if st.session_state.chat_state.get("name"):
+            greeting = f"Welcome back, {st.session_state.chat_state['name']}! How can I help you today?"
+            st.session_state.chat_state["awaiting_name"] = False
+        else:
+            greeting = "Hi! Welcome to MediCare AI. May I know your name?"
+            st.session_state.chat_state["awaiting_name"] = True
         st.session_state.messages.append({"role": "assistant", "content": greeting})
-        st.session_state.chat_state["awaiting_name"] = True
-
     for m in st.session_state.messages:
         avatar = "🩺" if m["role"] == "assistant" else "🙂"
         with st.chat_message(m["role"], avatar=avatar):
@@ -172,7 +182,15 @@ with tab_report:
                 results = parse_lab_values(text)
                 st.session_state.report_text = text
                 st.session_state.report_name = uploaded.name
-                st.session_state.analysed = analyze(results)
+                st.session_state.report_history.append({
+                    "time": datetime.now().strftime("%d %b %Y, %H:%M"),
+                    "file": uploaded.name,
+                    "values": len(st.session_state.analysed),
+                    "abnormal": sum(
+                        1 for a in st.session_state.analysed
+                        if a["status"] in ("Below range", "Above range")
+                    ),
+                })
                 st.session_state.pdf_bytes = None
                 hints = find_patient_hints(text)
                 if hints.get("name") and not st.session_state.patient.get("name"):
@@ -267,6 +285,45 @@ with tab_patient:
                     {"gmail": dict(st.secrets["gmail"])} if read_secret("gmail") else {},
                 )
             (st.success if ok else st.error)(msg)
+with tab_dashboard:
+    st.subheader("📊 Your session dashboard")
 
+    chat_msgs = st.session_state.messages
+    user_questions = sum(1 for m in chat_msgs if m["role"] == "user")
+    reports = st.session_state.report_history
+
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Questions asked", user_questions)
+    c2.metric("Reports analyzed", len(reports))
+    c3.metric("Abnormal values found", sum(r["abnormal"] for r in reports))
+
+    st.markdown("### Reports analyzed")
+    if not reports:
+        st.info("No reports analyzed yet. Upload one in the Upload & Analyze Report tab.")
+    else:
+        for r in reversed(reports):
+            st.markdown(
+                f"<div class='card'><b>{r['file']}</b><br>"
+                f"Analyzed: {r['time']} · Values found: {r['values']} · "
+                f"Outside reference range: {r['abnormal']}</div>",
+                unsafe_allow_html=True,
+            )
+
+    st.markdown("### Chat history")
+    if not chat_msgs:
+        st.info("No chat history yet. Start a conversation in the Chat tab.")
+    else:
+        for m in chat_msgs:
+            who = "🙂 You" if m["role"] == "user" else "🩺 MediCare AI"
+            st.markdown(
+                f"<div class='card'><b>{who}</b><br>{m['content']}</div>",
+                unsafe_allow_html=True,
+            )
+
+    if st.button("Clear all session history"):
+        st.session_state.messages = []
+        st.session_state.report_history = []
+        st.session_state.chat_state = {"name": None, "awaiting_name": False}
+        st.rerun()
 st.markdown("---")
 st.caption(DISCLAIMER)
