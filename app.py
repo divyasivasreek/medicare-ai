@@ -131,7 +131,7 @@ with tab_chat:
         st.session_state.chat_state["awaiting_name"] = True
 
     for m in st.session_state.messages:
-                avatar = "🩺" if m["role"] == "assistant" else "🙂"
+        avatar = "🩺" if m["role"] == "assistant" else "🙂"
         with st.chat_message(m["role"], avatar=avatar):
             st.markdown(m["content"])
 
