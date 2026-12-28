@@ -118,7 +118,7 @@ tab_chat, tab_report, tab_patient = st.tabs(
 # CHAT
 # =====================================================================
 with tab_chat:
-        st.markdown(
+    st.markdown(
         "<div class='card' style='padding:0.7rem 1rem;'>"
         "<b>💬 Ask MediCare AI</b> &nbsp;·&nbsp; thyroid questions, report explanations, and general health information"
         "</div>",
