@@ -141,7 +141,7 @@ def _booking_section():
     if st.session_state.last_booking:
         _show_confirmation(st.session_state.last_booking)
         return
-
+    st.caption(f"Debug: now = {now:%d %b %I:%M %p}, booked = {[(s.strftime('%H:%M'), e.strftime('%H:%M')) for s, e in db.fetch_active_intervals(day)]}")
     now = db.now_ist()
     today = now.date()
     day = st.date_input("Appointment date", value=today, min_value=today, max_value=today + timedelta(days=60))
