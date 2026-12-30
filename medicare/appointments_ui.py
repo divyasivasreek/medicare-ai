@@ -153,7 +153,7 @@ def _booking_section():
     )
     st.caption("Start times are shown only when the full duration fits before the session closes and does not overlap another booking.")
     duration = db.DEFAULT_DURATION
-    st.caption(f"Debug: now = {now:%d %b %I:%M %p}, booked = {[(s.strftime('%H:%M'), e.strftime('%H:%M')) for s, e in db.fetch_active_intervals(day)]}")
+    st.caption(f"Now = {now:%d %b %I:%M %p}, Booked = {[(s.strftime('%H:%M'), e.strftime('%H:%M')) for s, e in db.fetch_active_intervals(day)]}")
 
     count = db.count_active(day)
     if count >= db.DAILY_LIMIT:
