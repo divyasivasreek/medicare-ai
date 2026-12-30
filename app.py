@@ -184,7 +184,7 @@ with tab_report:
                 results = parse_lab_values(text)
                 st.session_state.report_text = text
                 st.session_state.report_name = uploaded.name
-                                analysed_now = analyze(results)
+                analysed_now = analyze(results)
                 st.session_state.analysed = analysed_now
                 st.session_state.report_history.append({
                     "time": datetime.now().strftime("%d %b %Y, %H:%M"),
