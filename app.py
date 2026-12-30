@@ -184,12 +184,14 @@ with tab_report:
                 results = parse_lab_values(text)
                 st.session_state.report_text = text
                 st.session_state.report_name = uploaded.name
+                                analysed_now = analyze(results)
+                st.session_state.analysed = analysed_now
                 st.session_state.report_history.append({
                     "time": datetime.now().strftime("%d %b %Y, %H:%M"),
                     "file": uploaded.name,
-                    "values": len(st.session_state.analysed),
+                    "values": len(analysed_now),
                     "abnormal": sum(
-                        1 for a in st.session_state.analysed
+                        1 for a in analysed_now
                         if a["status"] in ("Below range", "Above range")
                     ),
                 })
