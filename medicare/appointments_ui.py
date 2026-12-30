@@ -149,10 +149,10 @@ def _booking_section():
     sess_open, sess_close = db.SESSIONS[session]
     st.info(
         f"{session} session: {sess_open:%I:%M %p} – {sess_close:%I:%M %p}. "
-        f"A {duration}-minute appointment must finish before {sess_close:%I:%M %p}."
+        f"Each appointment takes {db.DEFAULT_DURATION} minutes."
     )
     st.caption("Start times are shown only when the full duration fits before the session closes and does not overlap another booking.")
-    duration = st.selectbox("Duration", db.DURATIONS, index=1, format_func=_duration_label)
+    duration = db.DEFAULT_DURATION
 
     count = db.count_active(day)
     if count >= db.DAILY_LIMIT:
