@@ -146,6 +146,12 @@ def _booking_section():
     today = now.date()
     day = st.date_input("Appointment date", value=today, min_value=today, max_value=today + timedelta(days=60))
     session = st.radio("Session", list(db.SESSIONS), horizontal=True)
+    sess_open, sess_close = db.SESSIONS[session]
+    st.info(
+        f"{session} session: {sess_open:%I:%M %p} – {sess_close:%I:%M %p}. "
+        f"A {duration}-minute appointment must finish before {sess_close:%I:%M %p}."
+    )
+    st.caption("Start times are shown only when the full duration fits before the session closes and does not overlap another booking.")
     duration = st.selectbox("Duration", db.DURATIONS, index=1, format_func=_duration_label)
 
     count = db.count_active(day)
@@ -159,8 +165,10 @@ def _booking_section():
     if not slots:
         st.info("No free slots in this session for the selected duration. Try another duration, session, or date.")
         return
-
-    labels = {s.strftime("%I:%M %p"): s for s in slots}
+    labels = {
+        f"{s:%I:%M %p} – {s + timedelta(minutes=duration):%I:%M %p}": s
+        for s in slots
+    }
     choice = st.selectbox("Available start time", list(labels))
     start = labels[choice]
     end = start + timedelta(minutes=duration)
