@@ -9,3 +9,4 @@ openai>=1.40
 # app has enough memory. Without them the app uses keyword retrieval automatically.
 # sentence-transformers>=2.7
 # faiss-cpu>=1.8
+supabase>=2.4
