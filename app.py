@@ -7,6 +7,7 @@ from medicare.chatbot import MediCareChatbot, SAFETY_NOTE
 from medicare.emailer import is_valid_email, send_report_email
 from medicare.knowledge import KnowledgeBase
 from datetime import datetime
+from medicare.appointments_ui import render_appointments
 from medicare.pdf_report import build_report
 from medicare.report_parser import (
     SUPPORTED_TYPES,
@@ -113,8 +114,8 @@ if not st.session_state.started:
     st.caption(SAFETY_NOTE)
     st.stop()
 
-tab_chat, tab_report, tab_patient = st.tabs(
-    ["💬 Chat", "📄 Upload & Analyze Report", "🧾 Patient Details & Report"]
+tab_chat, tab_report, tab_patient, tab_appt = st.tabs(
+    ["💬 Chat", "📄 Upload & Analyze Report", "🧾 Patient Details & Report", "📅 Book Appointment"]
 )
 
 # =====================================================================
@@ -320,6 +321,8 @@ with st.sidebar:
         st.session_state.report_history = []
         st.session_state.chat_state = {"name": None, "awaiting_name": False}
         st.rerun()
+with tab_appt:
+    render_appointments()
 st.markdown("---")
 st.caption(DISCLAIMER)
 st.caption("Created by **K Divyasivasree**")
