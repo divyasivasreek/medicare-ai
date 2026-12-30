@@ -13,6 +13,7 @@ from supabase import create_client
 IST = ZoneInfo("Asia/Kolkata")
 DAILY_LIMIT = 30
 DURATIONS = [15, 30, 45, 60]
+DEFAULT_DURATION = 15  # every appointment uses this length; change it here if needed
 SLOT_STEP_MIN = 15
 SESSIONS = {
     "Morning": (time(9, 0), time(13, 0)),
